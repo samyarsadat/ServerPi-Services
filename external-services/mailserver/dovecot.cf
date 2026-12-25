@@ -15,8 +15,10 @@ metric auth_failure {
 
 metric imap_command {
     filter = event=imap_command_finished
-    group_by cmd_name {}
-    group_by tagged_reply_state {}
+    group_by cmd_name {
+    }
+    group_by tagged_reply_state {
+    }
 }
 
 metric mail_delivery {
