@@ -3,10 +3,6 @@ service stats {
         listen = 0.0.0.0
         port = 9900
     }
-
-    unix_listener stats-writer {
-        mode = 0666
-    }
 }
 
 metric auth_success {
@@ -19,10 +15,8 @@ metric auth_failure {
 
 metric imap_command {
     filter = event=imap_command_finished
-    group_by cmd_name {
-    }
-    group_by tagged_reply_state {
-    }
+    group_by cmd_name {}
+    group_by tagged_reply_state {}
 }
 
 metric mail_delivery {

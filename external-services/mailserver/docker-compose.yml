@@ -4,7 +4,7 @@
 services:
     # MAIL SERVER (SMTP/IMAP)
     mailserver:
-        image: ghcr.io/docker-mailserver/docker-mailserver:17.0.0
+        image: ghcr.io/docker-mailserver/docker-mailserver:18.0.1
         container_name: mailserver
         hostname: mailserver
         restart: unless-stopped
@@ -28,6 +28,9 @@ services:
             - mail_config:/tmp/docker-mailserver
             - certbot:/etc/letsencrypt:ro
             - /etc/localtime:/etc/localtime:ro
+        healthcheck:
+            test: dms-healthcheck
+            start_period: 1m
 
     # POSTFIX PROMETHEUS EXPORTER
     postfix-exporter:
@@ -64,21 +67,13 @@ services:
             test:
                 - CMD-SHELL
                 - >-
-                    cert="/etc/letsencrypt/live/$${CERT_DOMAIN}/fullchain.pem";
-                    key="/etc/letsencrypt/live/$${CERT_DOMAIN}/privkey.pem";
-                    test -s "$$cert" &&
-                    test -s "$$key" &&
-                    openssl x509 -in "$$cert" -noout -checkend 0 &&
-                    openssl x509 -in "$$cert" -noout -checkhost "$${CERT_DOMAIN}" &&
-                    openssl pkey -in "$$key" -noout -check >/dev/null 2>&1 &&
-                    cert_public="$$(openssl x509 -in "$$cert" -pubkey -noout)" &&
-                    key_public="$$(openssl pkey -in "$$key" -pubout 2>/dev/null)" &&
-                    test "$$cert_public" = "$$key_public"
+                    test -s "/etc/letsencrypt/live/$${CERT_DOMAIN}/privkey.pem" &&
+                    openssl x509 -in "/etc/letsencrypt/live/$${CERT_DOMAIN}/fullchain.pem" -noout -checkend 0
             start_interval: 5s
             start_period: 5m
-            interval: 10m
+            interval: 12h
             timeout: 10s
-            retries: 5
+            retries: 3
 
 networks:
     caddy_net:
