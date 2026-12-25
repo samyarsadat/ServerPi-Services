@@ -8,7 +8,9 @@ services:
         hostname: node-exporter
         env_file: .env
         restart: unless-stopped
+        network_mode: host
         command:
+            - --web.listen-address=172.30.0.1:9100
             - --path.procfs=/host/proc
             - --path.rootfs=/rootfs
             - --path.sysfs=/host/sys
@@ -16,7 +18,7 @@ services:
         volumes:
             - /proc:/host/proc:ro
             - /sys:/host/sys:ro
-            - /:/rootfs:ro
+            - /:/rootfs:ro,rslave
         labels:
             org.label-schema.group: monitoring
 
@@ -27,11 +29,13 @@ services:
         env_file: .env
         restart: unless-stopped
         privileged: true
+        pid: host
         devices:
             - /dev/kmsg:/dev/kmsg
         command:
             - --docker_only=true
             - --housekeeping_interval=30s
+            - --enable_metrics=cpu,memory,network,diskIO,process
         volumes:
             - /:/rootfs:ro
             - /var/run:/var/run:ro

@@ -18,6 +18,8 @@ services:
         networks:
             default:
                 ipv4_address: 172.30.0.100
+        extra_hosts:
+            node-exporter: 172.30.0.1
 
     # LOG AGENT FOR PUSHING LOGS TO LOKI
     alloy:

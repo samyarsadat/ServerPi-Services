@@ -32,6 +32,12 @@ ufw_input_rules:
     proto: tcp
     from_ip: 172.30.0.100
     comment: dovecot openmetrics (caddy only)
+  - port: "9100"
+    proto: tcp
+    from_ip: 172.30.0.100
+    to_ip: 172.30.0.1
+    interface_in: br+
+    comment: Node exporter (caddy only)
 
 ufw_route_rules:
   - to_port: "80"
