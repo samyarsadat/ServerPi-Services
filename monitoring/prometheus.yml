@@ -5,6 +5,12 @@ global:
     scrape_interval: 15s
     evaluation_interval: 15s
 
+storage:
+    tsdb:
+        retention:
+            time: 240h
+            size: 5GB
+
 scrape_configs:
     # SERVERPI ONE TARGETS
   - job_name: nodeexporter

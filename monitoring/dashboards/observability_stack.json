@@ -93,7 +93,7 @@
             "uid": "yFPhw6sIz"
           },
           "editorMode": "code",
-          "expr": "sum(up{host=~\"$host\"} == 0)",
+          "expr": "sum(up{host=~\"$host\"} == bool 0)",
           "instant": false,
           "legendFormat": "",
           "range": true,

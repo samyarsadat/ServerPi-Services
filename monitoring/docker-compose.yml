@@ -16,14 +16,16 @@ services:
         command:
             - --config.file=/etc/prometheus/prometheus.yml
             - --storage.tsdb.path=/prometheus
-            - --storage.tsdb.retention.time=240h
-            - --storage.tsdb.retention.size=${PROMETHEUS_RETENTION_SIZE:-10GB}
         volumes:
             - prometheus_data:/prometheus
             - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
             - ./prometheus-entrypoint.sh:/etc/prometheus/entrypoint.sh:ro
+        networks:
+            default:
+                ipv4_address: 172.30.0.102
         extra_hosts:
             server-pi-two: ${SVPI2_IP_ADDR}
+            node-exporter: 172.30.0.1
         labels:
             org.label-schema.group: monitoring
 
@@ -49,7 +51,9 @@ services:
         container_name: node-exporter
         hostname: node-exporter
         restart: unless-stopped
+        network_mode: host
         command:
+            - --web.listen-address=172.30.0.1:9100
             - --path.procfs=/host/proc
             - --path.rootfs=/rootfs
             - --path.sysfs=/host/sys
@@ -57,7 +61,7 @@ services:
         volumes:
             - /proc:/host/proc:ro
             - /sys:/host/sys:ro
-            - /:/rootfs:ro
+            - /:/rootfs:ro,rslave
         labels:
             org.label-schema.group: monitoring
 
@@ -68,11 +72,13 @@ services:
         hostname: cadvisor
         restart: unless-stopped
         privileged: true
+        pid: host
         devices:
             - /dev/kmsg:/dev/kmsg
         command:
             - --docker_only=true
             - --housekeeping_interval=30s
+            - --enable_metrics=cpu,memory,network,diskIO,process
         volumes:
             - /:/rootfs:ro
             - /var/run:/var/run:ro

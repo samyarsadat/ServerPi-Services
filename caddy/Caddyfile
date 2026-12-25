@@ -126,7 +126,10 @@ wireguard.{$MY_DOMAIN} {
     route {
         import cf_only
         import secure
-        reverse_proxy wireguard-server:80
+        reverse_proxy wireguard-server:80 {
+            header_up X-Forwarded-For {client_ip}
+            header_up X-Forwarded-Host {host}
+        }
     }
 }
 

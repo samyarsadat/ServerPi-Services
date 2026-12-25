@@ -94,7 +94,7 @@ def fleet:
     [
       row(100; "Fleet health"; 0),
       stat(1; "Healthy targets"; "sum(up{host=~\"$host\"})"; "short"; 0; 1; 4),
-      stat_bad(2; "Targets down"; "sum(up{host=~\"$host\"} == 0)"; "short"; 4; 1; 4),
+      stat_bad(2; "Targets down"; "sum(up{host=~\"$host\"} == bool 0)"; "short"; 4; 1; 4),
       stat(3; "Hosts reporting"; "count(count by (host) (node_uname_info{host=~\"$host\"}))"; "short"; 8; 1; 4),
       stat(4; "Containers reporting"; "count(count by (host, name) (container_last_seen{host=~\"$host\",image!=\"\"}))"; "short"; 12; 1; 4),
       stat(5; "Edge requests / second"; "sum(rate(caddy_http_requests_total{host=~\"$host\"}[$__rate_interval]))"; "reqps"; 16; 1; 4),
@@ -156,7 +156,10 @@ def docker_services:
       row(102; "Capacity and diagnosis"; 24),
       table(9; "Memory ranking"; [prom_target("topk(25, sum by (host, name, image) (container_memory_working_set_bytes{host=~\"$host\",name=~\"$container\",image!=\"\"}))"; "{{host}} / {{name}}") | .instant=true | .range=false] ; "bytes"; 0; 25; 12; 10),
       table(10; "CPU ranking"; [prom_target("topk(25, sum by (host, name, image) (rate(container_cpu_usage_seconds_total{host=~\"$host\",name=~\"$container\",image!=\"\"}[5m])) * 100)"; "{{host}} / {{name}}") | .instant=true | .range=false] ; "percent"; 12; 25; 12; 10),
-      timeseries(11; "Processes and threads"; [prom_target("sum by (host, name) (container_processes{host=~\"$host\",name=~\"$container\",image!=\"\"})"; "{{host}} / {{name}}")] ; "short"; 0; 35; 12; 8),
+      timeseries(11; "Processes and threads"; [
+        prom_target("sum by (host, name) (container_processes{host=~\"$host\",name=~\"$container\",image!=\"\"})"; "{{host}} / {{name}} processes"),
+        prom_target("sum by (host, name) (container_threads{host=~\"$host\",name=~\"$container\",image!=\"\"})"; "{{host}} / {{name}} threads")
+      ]; "short"; 0; 35; 12; 8),
       timeseries(12; "Metric freshness"; [prom_target("time() - max by (host, name) (container_last_seen{host=~\"$host\",name=~\"$container\",image!=\"\"})"; "{{host}} / {{name}}")] ; "s"; 12; 35; 12; 8)
     ]);
 
@@ -191,7 +194,7 @@ def observability:
     [host_var("label_values(up, host)")];
     [
       row(100; "Stack health"; 0),
-      stat_bad(1; "Targets down"; "sum(up{host=~\"$host\"} == 0)"; "short"; 0; 1; 4),
+      stat_bad(1; "Targets down"; "sum(up{host=~\"$host\"} == bool 0)"; "short"; 0; 1; 4),
       stat(2; "Prometheus active series"; "sum(prometheus_tsdb_head_series{host=~\"$host\"})"; "short"; 4; 1; 4),
       stat(3; "Samples ingested / second"; "sum(rate(prometheus_tsdb_head_samples_appended_total{host=~\"$host\"}[$__rate_interval]))"; "ops"; 8; 1; 4),
       stat(4; "Loki bytes received / second"; "sum(rate(loki_distributor_bytes_received_total{host=~\"$host\"}[$__rate_interval]))"; "Bps"; 12; 1; 4),
@@ -272,7 +275,8 @@ def mail:
       stat_bad(3; "Postfix messages bounced"; "sum(increase(postfix_statuses_total{status=\"bounced\"}[$__range]))"; "short"; 8; 1; 4),
       stat(4; "Dovecot deliveries"; "sum(increase(dovecot_mail_delivery_total[$__range]))"; "short"; 12; 1; 4),
       stat(5; "Dovecot auth successes"; "sum(increase(dovecot_auth_success_total[$__range]))"; "short"; 16; 1; 4),
-      stat_bad(6; "Authentication failures"; "sum(increase(dovecot_auth_failure_total[$__range])) + sum(increase(postfix_login_failures_total[$__range]))"; "short"; 20; 1; 4),
+      (stat_bad(6; "Authentication failure events"; "sum(increase(dovecot_auth_failure_total[$__range]) or increase(postfix_login_failures_total[$__range]))"; "short"; 20; 1; 4)
+        | .targets[0] += {instant: true, range: false}),
       row(101; "SMTP and queue activity"; 5),
       timeseries(7; "Delivery status rate"; [prom_target("sum by (status) (rate(postfix_statuses_total[$__rate_interval]))"; "{{status}}")] ; "ops"; 0; 6; 12; 9),
       timeseries(8; "Postfix connections"; [prom_target("sum by (subprogram) (rate(postfix_connects_total[$__rate_interval]))"; "{{subprogram}} connects"), prom_target("sum by (subprogram) (rate(postfix_disconnects_total[$__rate_interval]))"; "{{subprogram}} disconnects")] ; "ops"; 12; 6; 12; 9),

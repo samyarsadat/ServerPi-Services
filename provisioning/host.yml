@@ -8,6 +8,12 @@ ufw_input_rules:
     proto: tcp
     from_ip: 172.30.0.100
     comment: WatchYourLan GUI
+  - port: "9100"
+    proto: tcp
+    from_ip: 172.30.0.102
+    to_ip: 172.30.0.1
+    interface_in: br+
+    comment: Node exporter (Prometheus only)
 
 ufw_route_rules:
   - to_port: "3100"

@@ -992,9 +992,21 @@
           "editorMode": "code",
           "expr": "sum by (host, name) (container_processes{host=~\"$host\",name=~\"$container\",image!=\"\"})",
           "instant": false,
-          "legendFormat": "{{host}} / {{name}}",
+          "legendFormat": "{{host}} / {{name}} processes",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "yFPhw6sIz"
+          },
+          "editorMode": "code",
+          "expr": "sum by (host, name) (container_threads{host=~\"$host\",name=~\"$container\",image!=\"\"})",
+          "instant": false,
+          "legendFormat": "{{host}} / {{name}} threads",
+          "range": true,
+          "refId": "B"
         }
       ],
       "title": "Processes and threads",

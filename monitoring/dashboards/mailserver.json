@@ -440,14 +440,14 @@
             "uid": "yFPhw6sIz"
           },
           "editorMode": "code",
-          "expr": "sum(increase(dovecot_auth_failure_total[$__range])) + sum(increase(postfix_login_failures_total[$__range]))",
-          "instant": false,
+          "expr": "sum(increase(dovecot_auth_failure_total[$__range]) or increase(postfix_login_failures_total[$__range]))",
+          "instant": true,
           "legendFormat": "",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
-      "title": "Authentication failures",
+      "title": "Authentication failure events",
       "type": "stat"
     },
     {
