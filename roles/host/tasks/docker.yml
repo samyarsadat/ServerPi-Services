@@ -85,11 +85,12 @@
   ansible.builtin.assert:
       that:
         - host_docker_caddy_network_configuration.Driver == docker_caddy_network_driver
-        - >-
-          docker_caddy_network_subnet
-          in (host_docker_caddy_network_configuration.IPAM.Config | map(attribute='Subnet') | list)
+        - host_docker_caddy_network_configuration.IPAM.Config[0].Subnet == docker_caddy_network_subnet
+        - host_docker_caddy_network_configuration.IPAM.Config[0].Gateway == docker_caddy_network_gateway
       fail_msg: >-
-          Docker network {{docker_caddy_network_name}} already exists with different settings.
+          Expected Docker network {{docker_caddy_network_name}} to use driver
+          {{docker_caddy_network_driver}}, subnet {{docker_caddy_network_subnet}},
+          and gateway {{docker_caddy_network_gateway}}!
   vars:
       host_docker_caddy_network_configuration: >-
           {{host_docker_caddy_network.stdout | from_json | first}}
@@ -105,6 +106,8 @@
         - "{{docker_caddy_network_driver}}"
         - --subnet
         - "{{docker_caddy_network_subnet}}"
+        - --gateway
+        - "{{docker_caddy_network_gateway}}"
         - "{{docker_caddy_network_name}}"
   when: host_docker_caddy_network.rc != 0
 

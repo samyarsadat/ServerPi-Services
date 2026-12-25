@@ -136,12 +136,11 @@
       ansible.builtin.assert:
           that:
             - serverpi_docker_caddy_network_configuration.Driver == docker_caddy_network_driver
-            - docker_caddy_network_subnet in serverpi_docker_caddy_network_subnets
+            - serverpi_docker_caddy_network_configuration.IPAM.Config[0].Subnet == docker_caddy_network_subnet
+            - serverpi_docker_caddy_network_configuration.IPAM.Config[0].Gateway == docker_caddy_network_gateway
       vars:
           serverpi_docker_caddy_network_configuration: >-
               {{serverpi_docker_caddy_network.stdout | from_json | first}}
-          serverpi_docker_caddy_network_subnets: >-
-              {{serverpi_docker_caddy_network_configuration.IPAM.Config | map(attribute='Subnet') | list}}
 
     - name: Require configured kernel parameters
       ansible.builtin.assert:

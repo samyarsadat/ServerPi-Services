@@ -9,6 +9,7 @@ docker_log_max_files: "3"
 docker_caddy_network_name: caddy-net
 docker_caddy_network_driver: bridge
 docker_caddy_network_subnet: 172.30.0.0/24
+docker_caddy_network_gateway: 172.30.0.1
 docker_apt_signing_key_path: /etc/apt/keyrings/docker.asc
 
 serverpi_dns_servers:
