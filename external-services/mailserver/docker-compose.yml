@@ -34,7 +34,7 @@ services:
 
     # POSTFIX PROMETHEUS EXPORTER
     postfix-exporter:
-        image: sergeymakinen/postfix_exporter:v2.2.7
+        image: sergeymakinen/postfix_exporter:v2.2.8
         container_name: postfix-exporter
         hostname: postfix-exporter
         restart: unless-stopped
